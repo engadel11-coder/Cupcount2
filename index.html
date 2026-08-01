@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#005BBB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CupQuant">
+<title>CupQuant — Plan Takeoff</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#005BBB;--pd:#00458C;--amber:#F59E0B;--green:#22C55E;--red:#EF4444;--bg:#F4F7FB;--card:#fff;--line:#E2E8F0;--t:#0F172A;--t2:#475569;--t3:#94A3B8;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:'Inter',system-ui,sans-serif;}
+body{background:var(--bg);color:var(--t);height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+.hd{background:var(--p);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,91,187,.2);}
+.hd .logo{width:34px;height:34px;background:#fff2;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.hd h1{font-size:17px;font-weight:800;letter-spacing:.3px;}.hd p{font-size:10px;opacity:.85;}
+.main{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;display:none;overflow:auto;}.page.active{display:flex;flex-direction:column;}
+/* Plan */
+#page-plan{overflow:hidden;}
+.planbar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);}
+.upl{background:var(--p);color:#fff;font-weight:700;font-size:12px;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;}
+.scale{font-size:11px;font-weight:600;}
+.canvas-wrap{flex:1;position:relative;background:#0b1a2b;touch-action:none;}
+canvas{display:block;touch-action:none;}
+.hint{font-size:11px;color:#fff;background:#0009;padding:6px 12px;position:absolute;bottom:60px;left:0;right:0;text-align:center;}
+.toolbar{display:flex;background:var(--card);border-top:1px solid var(--line);padding:5px 4px;}
+.tool{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;margin:0 2px;border-radius:9px;cursor:pointer;}
+.tool.on{background:var(--p);}.tool.on .ti,.tool.on .tl{color:#fff;}
+.ti{font-size:17px;color:var(--t2);}.tl{font-size:8.5px;color:var(--t3);}
+/* generic */
+.pg{padding:16px;overflow:auto;flex:1;}
+.h2{font-size:20px;font-weight:800;margin-bottom:4px;}
+.sub{font-size:12px;color:var(--t3);margin-bottom:14px;}
+.addrow{display:flex;gap:8px;margin-bottom:14px;}
+.addbtn{flex:1;background:var(--card);border:1.5px dashed var(--p);color:var(--p);font-weight:700;padding:12px;border-radius:12px;cursor:pointer;font-size:14px;}
+.ecard{background:var(--card);border-radius:12px;padding:12px;margin-bottom:9px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.ecard.selc{outline:2px solid var(--amber);}
+.chk{width:26px;height:26px;border-radius:7px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;cursor:pointer;flex-shrink:0;}
+.chk.on{background:var(--green);border-color:var(--green);}
+.en{font-size:15px;font-weight:700;}.es{font-size:12px;color:var(--t2);margin-top:2px;}
+.eok{font-size:11px;color:var(--green);font-weight:600;margin-top:3px;}.eerr{font-size:11px;color:var(--amber);margin-top:3px;}
+.del{font-size:17px;cursor:pointer;padding:4px;}
+.empty{text-align:center;color:var(--t3);padding:36px 12px;font-size:13px;line-height:1.7;}
+/* BOQ */
+.wrow{display:flex;gap:8px;margin-bottom:10px;}
+.wp{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;font-weight:700;color:var(--t2);cursor:pointer;}
+.wp.on{background:var(--p);border-color:var(--p);color:#fff;}
+.exrow{display:flex;gap:8px;margin-bottom:14px;}
+.exb{flex:1;padding:13px;border-radius:12px;border:none;color:#fff;font-weight:700;font-size:14px;cursor:pointer;}
+.bhead{display:flex;background:var(--card);padding:10px 12px;border-radius:8px;font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;}
+.brow{display:flex;padding:11px 12px;border-bottom:1px solid var(--line);align-items:center;}
+.bn{flex:1;font-size:13px;}.bq{width:66px;text-align:right;font-size:12px;color:var(--t2);}.bq span{font-size:9px;color:var(--t3);margin-left:2px;}
+.bb{width:64px;text-align:right;font-size:16px;font-weight:800;color:var(--green);}
+/* tabs */
+.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 11px;cursor:pointer;}
+.tab .i{font-size:19px;filter:grayscale(1);opacity:.5;}.tab .l{font-size:10px;color:var(--t3);font-weight:600;}
+.tab.active .i{filter:none;opacity:1;}.tab.active .l{color:var(--p);}
+/* modals */
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:50;}
+.modal.show{display:flex;}
+.sheet{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:18px;max-height:88vh;overflow:auto;}
+.modal.center{align-items:center;justify-content:center;padding:24px;}
+.modal.center .sheet{border-radius:16px;}
+.mt{font-size:18px;font-weight:800;margin-bottom:12px;}
+.fld{margin-bottom:10px;}.fld label{font-size:12px;color:var(--t2);display:block;margin-bottom:4px;}
+.fld input,.calin{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;color:var(--t);}
+.prev{background:var(--bg);border-radius:12px;padding:12px;margin-top:6px;font-size:12px;color:var(--t2);line-height:1.9;}
+.prev b{color:var(--p);}
+.macts{display:flex;gap:10px;margin-top:14px;}
+.mbtn{flex:1;padding:14px;border-radius:12px;border:none;font-weight:700;font-size:15px;cursor:pointer;}
+.mghost{background:var(--bg);color:var(--t2);}.msolid{background:var(--p);color:#fff;}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mfld label{font-size:12px;color:var(--t2);display:block;margin-bottom:4px;}
+.mfld input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;color:var(--t);}
+.mqrow{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px;}
+.mqrow b{color:var(--p);font-weight:800;}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;padding:10px 18px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;transition:.25s;z-index:99;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.ok{background:var(--green);}.toast.err{background:var(--red);}
+</style>
+</head>
+<body>
+<div class="hd"><div class="logo">🏗</div><div><h1>CupQuant</h1><p>PLAN TAKEOFF · CUPLOCK</p></div></div>
+<div class="main">
+  <!-- PLAN -->
+  <div class="page active" id="page-plan">
+    <div class="planbar">
+      <label class="upl">🖼 Plan Image<input type="file" accept="image/*" style="display:none" onchange="onUpload(this)"></label>
+      <span class="scale" id="scaleRead">no scale set</span>
+    </div>
+    <div class="canvas-wrap"><canvas id="planCanvas"></canvas><div class="hint" id="toolHint"></div></div>
+    <div class="toolbar" id="toolbar">
+      <div class="tool on" data-tool="view" onclick="setTool('view')"><div class="ti">✋</div><div class="tl">Pan</div></div>
+      <div class="tool" data-tool="calibrate" onclick="setTool('calibrate')"><div class="ti">📏</div><div class="tl">Scale</div></div>
+      <div class="tool" data-tool="slab" onclick="setTool('slab')"><div class="ti">▭</div><div class="tl">Slab</div></div>
+      <div class="tool" data-tool="beam" onclick="setTool('beam')"><div class="ti">━</div><div class="tl">Beam</div></div>
+      <div class="tool" data-tool="cap" onclick="setTool('cap')"><div class="ti">•</div><div class="tl">Cap</div></div>
+      <div class="tool" data-tool="select" onclick="setTool('select')"><div class="ti">☞</div><div class="tl">Edit</div></div>
+      <div class="tool" data-tool="erase" onclick="setTool('erase')"><div class="ti">⌫</div><div class="tl">Erase</div></div>
+    </div>
+  </div>
+  <!-- ELEMENTS -->
+  <div class="page" id="page-elements"><div class="pg">
+    <div class="h2">Elements</div><div class="sub">Add unlimited slabs & beams — draw on the Plan or add manually.</div>
+    <div class="addrow">
+      <button class="addbtn" onclick="addManual('slab')">＋ Add Slab</button>
+      <button class="addbtn" onclick="addManual('beam')">＋ Add Beam</button>
+    </div>
+    <div id="elemList"></div>
+  </div></div>
+  <!-- MANUAL -->
+  <div class="page" id="page-manual"><div class="pg">
+    <div class="h2">Manual Calculator</div><div class="sub">Type dimensions directly (classic mode). Add to project to include in the BOQ.</div>
+    <div class="wrow">
+      <div class="wp on" id="mk-slab" onclick="setManualKind('slab')">🏗 Slab</div>
+      <div class="wp" id="mk-beam" onclick="setManualKind('beam')">🔩 Beam</div>
+    </div>
+    <div id="manualFields" class="mgrid"></div>
+    <div class="prev" id="manualResult" style="margin-top:12px"></div>
+    <div id="manualQty"></div>
+    <button class="exb" style="background:var(--p);width:100%;margin-top:12px" onclick="addManualCalc()">＋ Add to Project</button>
+  </div></div>
+  <!-- BOQ -->
+  <div class="page" id="page-boq"><div class="pg">
+    <div class="h2">Bill of Quantities</div><div class="sub" id="boqScope">0 element(s) included</div>
+    <input type="hidden" id="boqDate">
+    <div class="wrow"><div class="wp on" data-w="0" onclick="setWaste(0)">0%</div><div class="wp" data-w="5" onclick="setWaste(5)">5%</div><div class="wp" data-w="10" onclick="setWaste(10)">10%</div></div>
+    <div class="exrow"><button class="exb" style="background:var(--green)" onclick="exportCSV()">⬇ CSV</button><button class="exb" style="background:var(--p)" onclick="exportXLSX()">⬇ Excel</button></div>
+    <div class="bhead"><div style="flex:1">Item</div><div style="width:66px;text-align:right">Qty</div><div style="width:64px;text-align:right;color:var(--p)" id="boqLbl">BOQ</div></div>
+    <div id="boqBody"></div>
+  </div></div>
+</div>
+<div class="tabs">
+  <div class="tab active" data-t="plan" onclick="switchTab('plan')"><div class="i">🗺️</div><div class="l">Plan</div></div>
+  <div class="tab" data-t="manual" onclick="switchTab('manual')"><div class="i">🧮</div><div class="l">Manual</div></div>
+  <div class="tab" data-t="elements" onclick="switchTab('elements')"><div class="i">📐</div><div class="l">Elements</div></div>
+  <div class="tab" data-t="boq" onclick="switchTab('boq')"><div class="i">📊</div><div class="l">BOQ</div></div>
+</div>
+<!-- property modal -->
+<div class="modal" id="propModal"><div class="sheet">
+  <div class="mt" id="propTitle">Properties</div>
+  <div id="propFields"></div>
+  <div class="prev" id="propPreview"></div>
+  <div class="macts"><button class="mbtn mghost" onclick="closeProps()">Cancel</button><button class="mbtn msolid" onclick="saveProps()">Calculate & Save</button></div>
+</div></div>
+<!-- calibration modal -->
+<div class="modal center" id="calModal"><div class="sheet">
+  <div class="mt">Real length of drawn line</div>
+  <input class="calin" id="calMeters" inputmode="decimal" placeholder="e.g. 6.00 (m)">
+  <div class="macts"><button class="mbtn mghost" onclick="closeCal()">Cancel</button><button class="mbtn msolid" onclick="setCal()">Set scale</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== Cuplock engine (ported 1:1, tested) ===== */
+const BEAM_DEDUCTION=0.30, DEFAULT_PLATFORM_MM=250;
+const ceilEven=v=>Math.ceil(v/2)*2;
+function lookupStd(soffitM,platformMm){
+  platformMm=(platformMm==null||isNaN(platformMm))?250:Math.round(platformMm);
+  if(!(soffitM>=1.4&&soffitM<=24.0))return null;
+  const soffitMm=Math.round(soffitM*1000),netMm=soffitMm-platformMm;
+  const REM_MIN=150,REM_MAX=800;
+  const uMin=Math.ceil((netMm-REM_MAX)/500),uMax=Math.floor((netMm-REM_MIN)/500);
+  if(uMax<2)return null;
+  const denom=[6,5,4,3,2],keys=['n300','n250','n200','n150','n100'];
+  const best=new Array(uMax+1).fill(null);best[0]={c:0,use:[0,0,0,0,0]};
+  for(let t=1;t<=uMax;t++)for(let i=0;i<denom.length;i++){const d=denom[i];
+    if(t-d>=0&&best[t-d]&&(best[t]===null||best[t-d].c+1<best[t].c)){const use=best[t-d].use.slice();use[i]++;best[t]={c:best[t-d].c+1,use};}}
+  let chosen=null;
+  for(let u=Math.max(uMin,2);u<=uMax;u++){if(!best[u])continue;const rem=netMm-u*500;
+    if(rem<REM_MIN||rem>REM_MAX)continue;
+    if(chosen===null||best[u].c<chosen.c||(best[u].c===chosen.c&&u<chosen.u))chosen={u,c:best[u].c,use:best[u].use};}
+  if(!chosen)return null;
+  const r=chosen.use,std={};keys.forEach((k,i)=>std[k]=r[i]);
+  const count=r.reduce((a,b)=>a+b,0);std.spigot=Math.max(0,count-1);std.stdCount=count;
+  const stdTotalMm=chosen.u*500;std.stdTotalMm=stdTotalMm;std.stdTotalM=stdTotalMm/1000;
+  std.platformMm=platformMm;std.netMm=netMm;std.netM=netMm/1000;
+  const remMm=netMm-stdTotalMm;let base=Math.floor((remMm/2)/50)*50,uhead=remMm-base;
+  if(uhead>400){uhead=400;base=remMm-400;}if(base>400){base=400;uhead=remMm-400;}
+  if(base<50){base=50;uhead=remMm-50;}if(uhead<100){uhead=100;base=remMm-100;}
+  std.baseJackMm=base;std.uheadMm=uhead;std.remMm=remMm;
+  std.baseOk=base>=50&&base<=400;std.uheadOk=uhead>=100&&uhead<=400;std.remOk=remMm>=REM_MIN&&remMm<=REM_MAX;
+  std.towerH=(base+stdTotalMm+uhead+platformMm)/1000;std.targetH=soffitMm/1000;
+  std.heightOk=Math.abs(std.towerH-std.targetH)<0.001;
+  const combo=[];for(let i=0;i<std.n300;i++)combo.push('3.0');for(let i=0;i<std.n250;i++)combo.push('2.5');
+  for(let i=0;i<std.n200;i++)combo.push('2.0');for(let i=0;i<std.n150;i++)combo.push('1.5');for(let i=0;i<std.n100;i++)combo.push('1.0');
+  std.combo=combo.join(' + ')||'—';return std;
+}
+function nearestLedger(v){const sizes=[1.8,1.6,1.3,1.25,1.2,1.0,0.9,0.8,0.6];for(const s of sizes){if(v>=s)return s;}return 0;}
+function calcSlab(p){
+  const L_i=+p.L,W_i=+p.W,H=+p.H,Gl=+p.Gl,Gs=+p.Gs,P=+p.platformMm||250;
+  if([L_i,W_i,H,Gl,Gs].some(isNaN))return{error:'invalid'};
+  const std=lookupStd(H,P);if(!std)return{error:'no-combo'};
+  const L=Math.max(0.01,L_i-BEAM_DEDUCTION),W=Math.max(0.01,W_i-BEAM_DEDUCTION);
+  const remL=(L/Gl-Math.floor(L/Gl))*Gl,remW=(W/Gs-Math.floor(W/Gs))*Gs;
+  const Ul=Math.floor(L/Gl)+1+(remL>0.6?1:0),Us=Math.floor(W/Gs)+1+(remW>0.6?1:0);
+  const cols=Ul*Us,levels=Math.max(1,Math.ceil(std.stdTotalM/1.5));
+  const ledL=nearestLedger(Gl),ledS=nearestLedger(Gs);
+  const ledRemL=remL<0.6?0:nearestLedger(remL),ledRemW=remW<0.6?0:nearestLedger(remW);
+  const{n300,n250,n200,n150,n100,spigot}=std;
+  const ledLong=(Ul-1)*Us*levels,ledShort=(Us-1)*Ul*levels;
+  const ledRemLqty=ledRemL>0?Us*2*levels:0,ledRemWqty=ledRemW>0?Ul*2*levels:0;
+  const beamTot=(Ul-1)*Us*2;
+  const beam6=ceilEven(beamTot*0.6/6),beam4=ceilEven((beamTot*0.3+(beamTot*0.6)%6)/4),beam2=ceilEven((beamTot*0.1+((beamTot*0.3+(beamTot*0.6)%6)%4))/2);
+  const scaffoldTube4m=Math.ceil(ledLong*0.1),swivelCoupler=scaffoldTube4m*2;
+  return{std,cols,area:L*W,levels,Ul,Us,uhead:cols,basejack:cols,
+    std300:n300*cols,std250:n250*cols,std200:n200*cols,std150:n150*cols,std100:n100*cols,spigot:spigot*cols,
+    beam6,beam4,beam2,beamTot,scaffoldTube4m,swivelCoupler,
+    ledgers:[{len:ledL,qty:ledLong},{len:ledS,qty:ledShort},{len:ledRemL,qty:ledRemLqty},{len:ledRemW,qty:ledRemWqty}].filter(x=>x.len>0&&x.qty>0)};
+}
+function calcBeam(p){
+  const L=+p.L,H=+p.H,Gl=+p.Gl,P=+p.platformMm||250;
+  if([L,H,Gl].some(isNaN))return{error:'invalid'};
+  const std=lookupStd(H,P);if(!std)return{error:'no-combo'};
+  const levels=Math.max(1,Math.ceil(std.stdTotalM/1.5));
+  const nMain=Math.floor(L/Gl),rem=(L/Gl-nMain)*Gl,cols=(nMain+2)*2;
+  const ledBeam=nearestLedger(Gl),ledRem=rem>0.05?nearestLedger(rem):0;
+  const{n300,n250,n200,n150,n100,spigot}=std;const beamTotM=nMain*4+rem;
+  const ledLong=nMain*2*levels,ledCross=(nMain+2)*levels,ledRemQty=rem>0.05?2*levels:0;
+  const beam6=ceilEven(beamTotM*0.6/6),beam4=ceilEven((beamTotM*0.3+(beamTotM*0.6)%6)/4),beam2=ceilEven((beamTotM*0.1+((beamTotM*0.3+(beamTotM*0.6)%6)%4))/2);
+  const scaffoldTube2m=Math.ceil(ledCross*0.1),doubleCoupler=scaffoldTube2m*2;
+  return{std,cols,levels,nMain,rem,uhead:cols,basejack:cols,
+    std300:n300*cols,std250:n250*cols,std200:n200*cols,std150:n150*cols,std100:n100*cols,spigot:spigot*cols,
+    beam6,beam4,beam2,beamTot:beamTotM,scaffoldTube2m,doubleCoupler,
+    ledgers:[{len:ledBeam,qty:ledLong},{len:0.60,qty:ledCross},{len:ledRem,qty:ledRemQty}].filter(x=>x.len>0&&x.qty>0)};
+}
+function computeElement(el){if(el.kind==='slab')return calcSlab(el.props);if(el.kind==='beam')return calcBeam(el.props);return null;}
+function buildBOQ(elements,wastePct){
+  const mul=1+(wastePct||0)/100,sum={},ledMap={};let aluTot=0;
+  const add=(k,v)=>sum[k]=(sum[k]||0)+(v||0);
+  elements.forEach(el=>{const r=el.result;if(!r||r.error||!el.include)return;
+    ['uhead','basejack','std300','std250','std200','std150','std100','spigot','beam6','beam4','beam2','scaffoldTube4m','swivelCoupler','scaffoldTube2m','doubleCoupler'].forEach(k=>add(k,r[k]));
+    aluTot+=r.beamTot||0;(r.ledgers||[]).forEach(l=>{const key=(+l.len).toFixed(2);ledMap[key]=(ledMap[key]||0)+l.qty;});});
+  const rows=[];const push=(name,qty,unit)=>{unit=unit||'pcs';if(qty>0)rows.push({name,qty,unit,boq:unit==='m'?+(qty*mul).toFixed(1):Math.ceil(qty*mul)});};
+  push('U-Head Jack',sum.uhead);push('Base Jack',sum.basejack);
+  push('Standard 3.0m',sum.std300);push('Standard 2.5m',sum.std250);push('Standard 2.0m',sum.std200);push('Standard 1.5m',sum.std150);push('Standard 1.0m',sum.std100);
+  push('Spigot',sum.spigot);
+  Object.keys(ledMap).sort((a,b)=>b-a).forEach(k=>push('Ledger '+k+'m',ledMap[k]));
+  push('Alum. Beam 6.0m',sum.beam6);push('Alum. Beam 4.0m',sum.beam4);push('Alum. Beam 2.0m',sum.beam2);
+  push('Aluminum Beam — Total Length',+aluTot.toFixed(1),'m');
+  push('Scaffold Tube 4.0m',sum.scaffoldTube4m);push('Scaffold Tube 2.0m',sum.scaffoldTube2m);
+  push('Swivel Coupler',sum.swivelCoupler);push('Double Coupler',sum.doubleCoupler);
+  return rows;
+}
+
+/* ===== State + persistence ===== */
+const LS='cupquant.plan.v1';
+let P=load()||{planImg:null,calibration:null,elements:[],waste:0};
+let img=null;                     // Image object for planImg
+let tool='view';
+let sel=null;                     // selected element id
+let drawPts=[];                   // pending tap points (image coords)
+let calDraft=null;                // {a,b}
+const view={ox:0,oy:0,scale:1,fitted:false};
+
+function load(){try{return JSON.parse(localStorage.getItem(LS));}catch(e){return null;}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(P));}catch(e){/* image may exceed quota */
+  try{const c={...P,planImg:null};localStorage.setItem(LS,JSON.stringify(c));}catch(_){}}}
+
+/* ===== Tabs ===== */
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.t===t));
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+t));
+  if(t==='elements')renderElements();
+  if(t==='manual')renderManualForm();
+  if(t==='boq')renderBOQ();
+  if(t==='plan')requestAnimationFrame(()=>{resizeCanvas();render();});
+}
+
+/* ===== Canvas ===== */
+const cv=()=>document.getElementById('planCanvas');
+function resizeCanvas(){const c=cv();if(!c)return;const r=c.parentElement.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;c.style.width=r.width+'px';c.style.height=r.height+'px';
+  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);c._css={w:r.width,h:r.height,dpr};
+  if(img&&!view.fitted)fitImage();}
+function fitImage(){const c=cv();if(!c||!img)return;const {w,h}=c._css;const s=Math.min(w/img.width,h/img.height)*0.95;
+  view.scale=s;view.ox=(w-img.width*s)/2;view.oy=(h-img.height*s)/2;view.fitted=true;}
+function s2i(sx,sy){return{x:(sx-view.ox)/view.scale,y:(sy-view.oy)/view.scale};}
+function mpp(){const cal=P.calibration;if(!cal)return null;const d=Math.hypot(cal.b.x-cal.a.x,cal.b.y-cal.a.y);return d>0?cal.meters/d:null;}
+
+function render(){
+  const c=cv();if(!c)return;const ctx=c.getContext('2d');const {w,h,dpr}=c._css;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#0b1a2b';ctx.fillRect(0,0,w,h);
+  ctx.setTransform(view.scale*dpr,0,0,view.scale*dpr,view.ox*dpr,view.oy*dpr);
+  if(img)ctx.drawImage(img,0,0);
+  const iv=1/view.scale;
+  // elements
+  P.elements.forEach(el=>{if(!el.points)return;const on=el.id===sel;
+    ctx.lineWidth=(on?3:2)*iv;ctx.strokeStyle=on?'#F59E0B':'#005BBB';
+    if(el.kind==='slab'){ctx.beginPath();el.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+      ctx.fillStyle='rgba(0,91,187,0.18)';ctx.fill();ctx.stroke();}
+    else if(el.kind==='beam'){const[a,b]=el.points;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineWidth=(on?4:3)*iv;ctx.stroke();}
+    else if(el.kind==='cap'){const p=el.points[0];ctx.beginPath();ctx.arc(p.x,p.y,7*iv,0,7);ctx.fillStyle=on?'#F59E0B':'#005BBB';ctx.fill();}});
+  // calibration
+  if(P.calibration){const{a,b}=P.calibration;ctx.strokeStyle='#F59E0B';ctx.lineWidth=2*iv;ctx.setLineDash([6*iv,4*iv]);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);}
+  // pending points
+  ctx.fillStyle='#22C55E';drawPts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5*iv,0,7);ctx.fill();});
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  document.getElementById('scaleRead').textContent=mpp()?('scale 1px = '+mpp().toFixed(3)+' m'):'no scale set';
+  document.getElementById('scaleRead').style.color=mpp()?'#22C55E':'#94A3B8';
+}
+
+/* ===== Pointer interaction ===== */
+const pts=new Map();let gest=null;
+function canvasXY(e){const r=cv().getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function onDown(e){cv().setPointerCapture(e.pointerId);const p=canvasXY(e);pts.set(e.pointerId,p);
+  if(pts.size===1){gest={moved:0,start:p,ox:view.ox,oy:view.oy};}
+  else if(pts.size===2){const a=[...pts.values()];gest={pinch:true,d0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),s0:view.scale,
+    mid0:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},ox:view.ox,oy:view.oy};}}
+function onMove(e){if(!pts.has(e.pointerId))return;const p=canvasXY(e);pts.set(e.pointerId,p);
+  if(pts.size>=2&&gest&&gest.pinch){const a=[...pts.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+    const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};const s=Math.max(0.2,Math.min(8,gest.s0*(d/gest.d0)));
+    // zoom around mid0 (image point stays under fingers)
+    const ip=s2i(gest.mid0.x,gest.mid0.y);view.scale=s;view.ox=mid.x-ip.x*s;view.oy=mid.y-ip.y*s;render();}
+  else if(pts.size===1&&gest){const dx=p.x-gest.start.x,dy=p.y-gest.start.y;gest.moved+=Math.abs(dx)+Math.abs(dy);
+    if(tool==='view'||tool==='select'||tool==='erase'){view.ox=gest.ox+dx;view.oy=gest.oy+dy;render();}}}
+function onUp(e){const p=pts.get(e.pointerId);pts.delete(e.pointerId);
+  if(pts.size>0){gest=null;return;}
+  const moved=gest?gest.moved:99;gest=null;
+  if(moved>8||!p)return;                 // was a drag/pinch
+  const ip=s2i(p.x,p.y);
+  if(tool==='select'){sel=hit(ip);render();if(sel){const el=P.elements.find(x=>x.id===sel);if(el&&el.kind!=='cap')openProps(el);}return;}
+  if(tool==='erase'){const h=hit(ip);if(h){P.elements=P.elements.filter(x=>x.id!==h);save();render();toast('Deleted');}return;}
+  if(tool==='cap'){addEl('cap',[ip]);setTool('view');return;}
+  if(tool==='slab'||tool==='beam'||tool==='calibrate'){drawPts.push(ip);
+    if(drawPts.length===2){const[a,b]=drawPts;drawPts=[];
+      if(tool==='slab')addEl('slab',[{x:a.x,y:a.y},{x:b.x,y:a.y},{x:b.x,y:b.y},{x:a.x,y:b.y}]);
+      else if(tool==='beam')addEl('beam',[a,b]);
+      else if(tool==='calibrate'){calDraft={a,b};openCal();}
+      setTool('view');}
+    render();}}
+function hit(ip){for(let i=P.elements.length-1;i>=0;i--){const el=P.elements[i];if(!el.points)continue;
+  if(el.kind==='slab'){const xs=el.points.map(q=>q.x),ys=el.points.map(q=>q.y);
+    if(ip.x>=Math.min(...xs)&&ip.x<=Math.max(...xs)&&ip.y>=Math.min(...ys)&&ip.y<=Math.max(...ys))return el.id;}
+  else if(el.kind==='beam'){const[a,b]=el.points;if(distSeg(ip,a,b)<14/view.scale)return el.id;}
+  else if(el.kind==='cap'){if(Math.hypot(ip.x-el.points[0].x,ip.y-el.points[0].y)<16/view.scale)return el.id;}}return null;}
+function distSeg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1;let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));}
+
+/* ===== Tools ===== */
+function setTool(t){tool=t;drawPts=[];document.querySelectorAll('.tool').forEach(el=>el.classList.toggle('on',el.dataset.tool===t));
+  document.getElementById('toolHint').textContent=HINTS[t]||'';render();}
+const HINTS={view:'Drag = pan · two fingers = zoom',calibrate:'Tap two points on a known length, then type its real metres.',
+  slab:'Tap two opposite corners to place a slab.',beam:'Tap the two ends of the beam.',cap:'Tap to place a cap/column.',
+  select:'Tap an element to edit it.',erase:'Tap an element to delete it.'};
+
+/* ===== Elements ===== */
+function addEl(kind,points){const el={id:kind+'_'+Date.now(),kind,points:points||null,include:true,
+  props:kind==='slab'?{H:4.5,Gl:1.8,Gs:1.2,platformMm:250}:{H:4.5,Gl:1.8,beamW:0.6,platformMm:250},result:null};
+  const m=mpp();if(m&&points){if(kind==='slab'){const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+    el.props.L=+(( Math.max(...xs)-Math.min(...xs))*m).toFixed(2);el.props.W=+((Math.max(...ys)-Math.min(...ys))*m).toFixed(2);}
+    else if(kind==='beam'){el.props.L=+(Math.hypot(points[1].x-points[0].x,points[1].y-points[0].y)*m).toFixed(2);}}
+  P.elements.push(el);sel=el.id;save();render();
+  if(kind!=='cap')openProps(el);else{renderElements();}return el;}
+function addManual(kind){const el=addEl(kind,null);}
+
+/* ===== Property modal ===== */
+let editId=null;
+const FIELDS={slab:[['H','Soffit Height (m)'],['Gl','Grid Long Gl (m)'],['Gs','Grid Short Gs (m)'],['L','Length L (m)'],['W','Width W (m)'],['platformMm','Platform (mm)']],
+  beam:[['H','Soffit Height (m)'],['Gl','Grid Gl (m)'],['beamW','Beam Width (m)'],['L','Length L (m)'],['platformMm','Platform (mm)']]};
+function openProps(el){editId=el.id;const box=document.getElementById('propFields');
+  document.getElementById('propTitle').textContent=(el.kind==='slab'?'🏗 Slab':'🔩 Beam')+' properties';
+  box.innerHTML=FIELDS[el.kind].map(([k,l])=>`<div class="fld"><label>${l}</label>
+    <input id="pf_${k}" inputmode="decimal" value="${el.props[k]!=null?el.props[k]:''}" oninput="propPreview('${el.kind}')"></div>`).join('');
+  propPreview(el.kind);document.getElementById('propModal').classList.add('show');}
+function readProps(kind){const o={};FIELDS[kind].forEach(([k])=>{const v=document.getElementById('pf_'+k).value.replace(',','.');o[k]=v===''?undefined:parseFloat(v);});return o;}
+function propPreview(kind){const el=P.elements.find(x=>x.id===editId);if(!el)return;const r=computeElement({...el,props:{...el.props,...readProps(kind)}});
+  const box=document.getElementById('propPreview');
+  if(r&&!r.error){box.innerHTML=`<div>Combination: <b>${r.std.combo} m</b></div><div>Base / U-Head: <b>${r.std.baseJackMm} / ${r.std.uheadMm} mm</b></div>
+    <div>Columns <b>${r.cols}</b> · Levels <b>${r.levels}</b> · Spigots <b>${r.std.spigot}</b></div>`;box.style.color='#0F172A';}
+  else{box.innerHTML='Enter valid values (Soffit 1.4–24 m).';box.style.color='#EF4444';}}
+function saveProps(){const el=P.elements.find(x=>x.id===editId);if(!el)return;el.props={...el.props,...readProps(el.kind)};
+  el.result=computeElement(el);save();closeProps();renderElements();
+  if(el.result&&el.result.error)toast('Check values: no valid combination','err');else toast('Calculated ✓','ok');}
+function closeProps(){document.getElementById('propModal').classList.remove('show');editId=null;}
+
+/* ===== Calibration modal ===== */
+function openCal(){document.getElementById('calMeters').value='';document.getElementById('calModal').classList.add('show');}
+function closeCal(){document.getElementById('calModal').classList.remove('show');calDraft=null;render();}
+function setCal(){const m=parseFloat(document.getElementById('calMeters').value.replace(',','.'));if(!m||!calDraft){return;}
+  P.calibration={...calDraft,meters:m};save();closeCal();
+  // update auto-dims for elements missing L
+  const mp=mpp();P.elements.forEach(el=>{if(!el.points||!mp)return;
+    if(el.kind==='slab'){const xs=el.points.map(p=>p.x),ys=el.points.map(p=>p.y);el.props.L=+((Math.max(...xs)-Math.min(...xs))*mp).toFixed(2);el.props.W=+((Math.max(...ys)-Math.min(...ys))*mp).toFixed(2);}
+    else if(el.kind==='beam')el.props.L=+(Math.hypot(el.points[1].x-el.points[0].x,el.points[1].y-el.points[0].y)*mp).toFixed(2);});
+  save();render();toast('Scale set ✓','ok');}
+
+/* ===== Image upload ===== */
+function onUpload(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{P.planImg=rd.result;loadImg(()=>{view.fitted=false;resizeCanvas();render();save();});};rd.readAsDataURL(f);}
+function loadImg(cb){if(!P.planImg){img=null;cb&&cb();return;}img=new Image();img.onload=()=>cb&&cb();img.src=P.planImg;}
+
+/* ===== Elements list ===== */
+function renderElements(){const box=document.getElementById('elemList');const els=P.elements;
+  if(!els.length){box.innerHTML='<div class="empty">No elements yet.<br>Draw on the Plan, or use + Add below.</div>';return;}
+  box.innerHTML=els.map((el,i)=>{const p=el.props||{},done=el.result&&!el.result.error;const ic=el.kind==='slab'?'🏗':el.kind==='beam'?'🔩':'•';
+    const dim=el.kind==='slab'?`L ${p.L??'?'} × W ${p.W??'?'} m`:el.kind==='beam'?`L ${p.L??'?'} m`:'point';
+    return `<div class="ecard ${el.id===sel?'selc':''}">
+      <div class="chk ${el.include?'on':''}" onclick="toggleInc('${el.id}')">${el.include?'✓':''}</div>
+      <div style="flex:1" onclick="editFromList('${el.id}')">
+        <div class="en">${ic} ${cap(el.kind)} ${i+1}</div>
+        <div class="es">${dim} ${el.kind!=='cap'?'· H '+(p.H??'?')+' m':''}</div>
+        ${done?`<div class="eok">✓ ${el.result.std.combo} · ${el.result.cols} cols</div>`:el.result&&el.result.error?`<div class="eerr">⚠ needs valid values</div>`:''}
+      </div>
+      <div class="del" onclick="delEl('${el.id}')">🗑</div></div>`;}).join('');}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function toggleInc(id){const el=P.elements.find(x=>x.id===id);if(el){el.include=!el.include;save();renderElements();}}
+function editFromList(id){const el=P.elements.find(x=>x.id===id);if(el&&el.kind!=='cap')openProps(el);}
+function delEl(id){P.elements=P.elements.filter(x=>x.id!==id);if(sel===id)sel=null;save();renderElements();render();}
+
+/* ===== BOQ ===== */
+function setWaste(w){P.waste=w;document.querySelectorAll('.wp').forEach(el=>el.classList.toggle('on',+el.dataset.w===w));save();renderBOQ();}
+function renderBOQ(){const rows=buildBOQ(P.elements,P.waste);const nC=P.elements.filter(e=>e.result&&!e.result.error&&e.include).length;
+  document.getElementById('boqScope').textContent=nC+' element(s) included';
+  document.querySelectorAll('.wp').forEach(el=>el.classList.toggle('on',+el.dataset.w===P.waste));
+  const lbl=P.waste>0?'BOQ +'+P.waste+'%':'BOQ';document.getElementById('boqLbl').textContent=lbl;
+  const body=document.getElementById('boqBody');
+  if(!rows.length){body.innerHTML='<div class="empty">Nothing yet. Calculate elements first.</div>';return;}
+  body.innerHTML=rows.map(r=>`<div class="brow"><div class="bn">${r.name}</div>
+    <div class="bq">${r.qty}<span>${r.unit}</span></div><div class="bb">${r.boq}</div></div>`).join('');}
+
+/* ===== Manual calculator ===== */
+let manualKind='slab';
+const MDEF={slab:{H:4.5,Gl:1.8,Gs:1.2,L:10,W:8,platformMm:250},beam:{H:4.5,Gl:1.8,beamW:0.6,L:20,platformMm:250}};
+let manualProps={...MDEF.slab};
+function setManualKind(k){manualKind=k;manualProps={...MDEF[k]};
+  document.getElementById('mk-slab').classList.toggle('on',k==='slab');
+  document.getElementById('mk-beam').classList.toggle('on',k==='beam');renderManualForm();}
+function renderManualForm(){const box=document.getElementById('manualFields');if(!box)return;
+  box.innerHTML=FIELDS[manualKind].map(([k,l])=>`<div class="mfld"><label>${l}</label><input id="mf_${k}" inputmode="decimal" value="${manualProps[k]!=null?manualProps[k]:''}" oninput="manualPreview()"></div>`).join('');
+  manualPreview();}
+function readManual(){const o={};FIELDS[manualKind].forEach(([k])=>{const v=document.getElementById('mf_'+k).value.replace(',','.');o[k]=v===''?undefined:parseFloat(v);});return o;}
+function manualPreview(){manualProps=readManual();const r=computeElement({kind:manualKind,props:manualProps});
+  const res=document.getElementById('manualResult'),q=document.getElementById('manualQty');
+  if(!r||r.error){res.style.color='#EF4444';res.innerHTML='Enter valid values (Soffit 1.4–24 m).';q.innerHTML='';return;}
+  res.style.color='#0F172A';res.innerHTML=`<div>Combination: <b>${r.std.combo} m</b> · Net <b>${r.std.netM.toFixed(2)} m</b></div>
+    <div>Base / U-Head: <b>${r.std.baseJackMm} / ${r.std.uheadMm} mm</b></div>
+    <div>Columns <b>${r.cols}</b> · Levels <b>${r.levels}</b> · Spigots <b>${r.std.spigot}</b></div>`;
+  const rows=buildBOQ([{result:r,include:true}],0);
+  q.innerHTML='<div style="margin-top:12px;font-weight:700;font-size:12px;color:var(--t2);letter-spacing:.5px">QUANTITIES</div>'+
+    rows.map(x=>`<div class="mqrow"><span>${x.name}</span><b>${x.qty} ${x.unit}</b></div>`).join('');}
+function addManualCalc(){const props=readManual();const r=computeElement({kind:manualKind,props});
+  if(!r||r.error){toast('Enter valid values','err');return;}
+  P.elements.push({id:manualKind+'_'+Date.now(),kind:manualKind,points:null,include:true,props,result:r});
+  save();toast('Added to project ✓','ok');}
+/* ===== init ===== */
+window.addEventListener('load',()=>{
+  const c=cv();['pointerdown','pointermove','pointerup','pointercancel'].forEach(ev=>c.addEventListener(ev,{pointerdown:onDown,pointermove:onMove,pointerup:onUp,pointercancel:onUp}[ev],{passive:true}));
+  window.addEventListener('resize',()=>{resizeCanvas();render();});
+  if(!P.elements.forEach)P.elements=[];
+  P.elements.forEach(e=>{if(e.include===undefined)e.include=true;});
+  loadImg(()=>{resizeCanvas();render();});
+  setTool('view');
+  const dt=document.getElementById('boqDate');if(dt)dt.value=new Date().toISOString().slice(0,10);
+});
+function toast(msg,type){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show '+(type||'');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200);}
+
+/* ===== Export: CSV + self-contained XLSX (no library) ===== */
+function exportCSV(){const rows=buildBOQ(P.elements,P.waste);if(!rows.length){toast('Nothing to export','err');return;}
+  let csv='CupQuant BOQ\r\nScope,'+P.elements.filter(e=>e.include&&e.result&&!e.result.error).length+' element(s)\r\nWaste,'+P.waste+'%\r\n\r\nNo.,Description,Unit,Qty,BOQ Qty\r\n';
+  rows.forEach((r,i)=>{csv+=`${i+1},"${r.name}",${r.unit},${r.qty},${r.boq}\r\n`;});
+  const blob=new Blob([csv],{type:'text/csv'});saveBlob(blob,'BOQ_CupQuant.csv');}
+
+const _CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function _crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=_CRC[(c^b[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function _zip(files){const parts=[],central=[];let off=0;for(const f of files){const name=new TextEncoder().encode(f.name),crc=_crc32(f.data),sz=f.data.length;
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,name.length,true);
+  parts.push(new Uint8Array(lh.buffer),name,f.data);
+  const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint32(16,crc,true);cd.setUint32(20,sz,true);cd.setUint32(24,sz,true);cd.setUint16(28,name.length,true);cd.setUint32(42,off,true);
+  central.push(new Uint8Array(cd.buffer),name);off+=30+name.length+sz;}
+  let cds=0;central.forEach(p=>cds+=p.length);const eo=new DataView(new ArrayBuffer(22));eo.setUint32(0,0x06054b50,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);eo.setUint32(12,cds,true);eo.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(eo.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+const _U8=s=>new TextEncoder().encode(s),_xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function _col(c){let s='';c++;while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=(c-m-1)/26;}return s;}
+function exportXLSX(){const items=buildBOQ(P.elements,P.waste);if(!items.length){toast('Nothing to export','err');return;}
+  try{const w=P.waste,S=(v,st)=>({k:'s',v,st}),N=(v,st)=>({k:'n',v,st}),F=(f,v,st)=>({k:'f',f,v,st});const rows=[];
+    rows.push([S('MANAR ALESKAN — CUPLOCK BOQ',2)]);rows.push([S('CupQuant — Bill of Quantities',1)]);rows.push([]);
+    rows.push([S('Date',1),S(new Date().toISOString().slice(0,10))]);
+    rows.push([S('Scope',1),S(P.elements.filter(e=>e.include&&e.result&&!e.result.error).length+' element(s)')]);
+    rows.push([S('Waste Factor',1),S(w+'%')]);rows.push([]);
+    rows.push(['No.','Description','Unit','Qty','Waste %','BOQ Qty'].map(h=>S(h,3)));
+    const first=rows.length+1;let n=1;
+    items.forEach(it=>{const r=rows.length+1;const isM=it.unit==='m';
+      rows.push([N(n++,4),S(it.name,4),S(it.unit,4),N(it.qty,4),N(w,4),
+        F(isM?`ROUND(D${r}*(1+E${r}/100),1)`:`ROUNDUP(D${r}*(1+E${r}/100),0)`,it.boq,5)]);});
+    const last=rows.length;
+    let sd='';rows.forEach((row,i)=>{const r=i+1;let cells='';row.forEach((c,ci)=>{if(!c||!c.k)return;const ad=_col(ci)+r,st=c.st?` s="${c.st}"`:'';
+      if(c.k==='s')cells+=`<c r="${ad}"${st} t="inlineStr"><is><t xml:space="preserve">${_xe(c.v)}</t></is></c>`;
+      else if(c.k==='n')cells+=`<c r="${ad}"${st}><v>${c.v}</v></c>`;
+      else cells+=`<c r="${ad}"${st}><f>${_xe(c.f)}</f>${c.v!=null?`<v>${c.v}</v>`:''}</c>`;});sd+=`<row r="${r}">${cells}</row>`;});
+    const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="6"/><col min="2" max="2" width="34"/><col min="3" max="3" width="7"/><col min="4" max="6" width="11"/></cols><sheetData>${sd}</sheetData><mergeCells count="2"><mergeCell ref="A1:F1"/><mergeCell ref="A2:F2"/></mergeCells></worksheet>`;
+    const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF005BBB"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF005BBB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D0D0"/></left><right style="thin"><color rgb="FFD0D0D0"/></right><top style="thin"><color rgb="FFD0D0D0"/></top><bottom style="thin"><color rgb="FFD0D0D0"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf xfId="0" fontId="0" fillId="0" borderId="0"/><xf xfId="0" fontId="1" fillId="0" borderId="0" applyFont="1"/><xf xfId="0" fontId="2" fillId="0" borderId="0" applyFont="1"/><xf xfId="0" fontId="3" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf><xf xfId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"/><xf xfId="0" fontId="1" fillId="0" borderId="1" applyFont="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="BOQ" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+    const wbr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+    const rr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+    const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+    const blob=_zip([{name:'[Content_Types].xml',data:_U8(ct)},{name:'_rels/.rels',data:_U8(rr)},{name:'xl/workbook.xml',data:_U8(wb)},{name:'xl/_rels/workbook.xml.rels',data:_U8(wbr)},{name:'xl/styles.xml',data:_U8(styles)},{name:'xl/worksheets/sheet1.xml',data:_U8(sheet)}]);
+    saveBlob(blob,'BOQ_CupQuant_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  }catch(e){toast('Export failed: '+e.message,'err');}}
+function saveBlob(blob,fname){const type=blob.type;try{const file=new File([blob],fname,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:fname}).catch(()=>anchor(blob,fname));return;}}catch(e){}anchor(blob,fname);}
+function anchor(blob,fname){try{const url=URL.createObjectURL(blob);const a=document.createElement('a');if('download'in a){a.href=url;a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1500);}else{window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),4000);}}catch(e){toast('Could not save file','err');}}
+</script></body></html>
